@@ -51,7 +51,7 @@
                 <div class="my-auto mr-2">Goal</div>
                 <div class="w-full flex justify-around">
                   <input type="text" class="w-16 my-auto bg-transparent border-0 border-b border-gray-600 p-1"
-                         v-model.number="action.goal.behavior_name"/>
+                         v-model="action.goal.behavior_name"/>
                   <action-button id="start" title="Start!"
                                  :color="[!connected || action.status.status === 1 ? 'gray' : '#2f855a']"
                                  :disabled="!connected || action.status.status === 1"
