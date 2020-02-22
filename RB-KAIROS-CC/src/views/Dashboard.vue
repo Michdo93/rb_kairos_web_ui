@@ -50,8 +50,8 @@
               <div class="flex justify-between mb-3">
                 <div class="my-auto mr-2">Goal</div>
                 <div class="w-full flex justify-around">
-                  <input type="number" class="w-16 my-auto bg-transparent border-0 border-b border-gray-600 p-1"
-                         v-model.number="action.goal.total"/>
+                  <input type="text" class="w-16 my-auto bg-transparent border-0 border-b border-gray-600 p-1"
+                         v-model.number="action.goal.behavior_name"/>
                   <action-button id="start" title="Start!"
                                  :color="[!connected || action.status.status === 1 ? 'gray' : '#2f855a']"
                                  :disabled="!connected || action.status.status === 1"
@@ -65,15 +65,15 @@
               <div class="">
                 <div class="w-32">Feedback</div>
                 <div class="relative text-center">
-                  <vs-progress :height="14" :percent="action.feedback.progress" color="primary" class="mt-1"/>
-                  <span class="absolute top-0 mx-auto" style="right: 50%">{{ action.feedback.progress || 0}}</span>
+                  <vs-progress :height="14" :percent="action.feedback.current_state" color="primary" class="mt-1"/>
+                  <span class="absolute top-0 mx-auto" style="right: 50%">{{ action.feedback.current_state || 0}}</span>
                 </div>
               </div>
               <div class="">
                 <div class="w-32">Result</div>
                 <div class="relative text-center">
-                  <vs-progress :height="14" :percent="action.result.result" color="primary" class="mt-1"></vs-progress>
-                  <span class="absolute top-0 mx-auto" style="right: 50%">{{ action.result.result || 0}}</span>
+                  <vs-progress :height="14" :percent="action.result.outcome" color="primary" class="mt-1"></vs-progress>
+                  <span class="absolute top-0 mx-auto" style="right: 50%">{{ action.result.outcome || 0}}</span>
                 </div>
               </div>
               <div class="mt-3">Status:</div>
@@ -153,12 +153,12 @@
       map_y_axis_displacement:0,
       //Action variables
       goal:null,
-      action:{
-        goal:{total:0},
-        feedback:{progress:0},
-        result:{result:0},
-        status:{status:0, text:''},
-      }
+      action: {
+            goal: { behavior_name: "", arg_keys: [], arg_values: [], input_keys: [], input_values: [] },
+            feedback: { current_state: "" },
+            result: { outcome: "" },
+            status: { status: 0, text: '' },
+        }
     }),
     created() {
       this.$eventBus.$on('rosBridgeAdd', (data) => {
@@ -411,33 +411,34 @@
       },
 
       // Action function
-      sendGoal:function () {
-        let actionClient = new ROSLIB.ActionClient({
-          ros:this.ros,
-          serverName:'/rb_kairos_action_service_as',
-          actionName:'unit_4_web_interface_pkg/RBKairosAction'
-        })
+      // Action function
+      sendGoal: function() {
+          let actionClient = new ROSLIB.ActionClient({
+              ros: this.ros,
+              serverName: '/flexbe/execute_behavior',
+              actionName: 'flexbe_msgs/BehaviorExecutionAction'
+          })
 
-        this.goal = new ROSLIB.Goal({
-          actionClient:actionClient,
-          goalMessage:{
-            total:this.action.goal.total
-          }
-        })
+          this.goal = new ROSLIB.Goal({
+              actionClient: actionClient,
+              goalMessage: {
+                  behavior_name: this.action.goal.behavior_name
+              }
+          })
 
-        this.goal.on('status', (status) => {
-          this.action.status = status
-        })
+          this.goal.on('status', (status) => {
+              this.action.status = status
+          })
 
-        this.goal.on('feedback', (feedback) => {
-          this.action.feedback = feedback
-        })
+          this.goal.on('feedback', (feedback) => {
+              this.action.feedback = feedback
+          })
 
-        this.goal.on('result', (result) => {
-          this.action.result = result
-        })
+          this.goal.on('result', (result) => {
+              this.action.result = result
+          })
 
-        this.goal.send()
+          this.goal.send()
       },
 
       cancelGoal:function () {
