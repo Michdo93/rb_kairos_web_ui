@@ -367,7 +367,7 @@
           host:host,
           width:450,
           height:350,
-          topic:'/robot/wrist_rgbd/rgb/image_raw',
+          topic:'/robot/wrist_rgbd_camera/color/image_raw',
           ssl:true,
         })
       },
